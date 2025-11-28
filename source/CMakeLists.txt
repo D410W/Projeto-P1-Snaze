@@ -5,8 +5,8 @@ set ( HEADER_FOLDER "${SRC_FOLDER}/headers" )
 set ( APP_NAME "snaze")
 
 add_executable( ${APP_NAME} main.cpp
-  # ${HEADER_FOLDER}/puzzle_generator.cpp
   ${HEADER_FOLDER}/running.cpp
+  # ${HEADER_FOLDER}/puzzle_generator.cpp
 )
   
 target_compile_features( ${APP_NAME}  PUBLIC cxx_std_20 )

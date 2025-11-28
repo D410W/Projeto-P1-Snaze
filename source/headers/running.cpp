@@ -114,8 +114,7 @@ Error snz::RunningOptions::validateArgs(int argc, char** argv) {
 }
 
 int snz::RunningOptions::usage(Error err = std::nullopt) {
-  std::string usage_str = R"(
-Usage: snaze [<options>] <input_level_file>
+  std::string usage_str = R"(Usage: snaze [<options>] <input_level_file>
   Game simulation options:
     --help Print this help text.
     --fps <num> Number of frames (board) presented per second. Default = 10.
@@ -125,7 +124,7 @@ Usage: snaze [<options>] <input_level_file>
 )";
 
   if (err.has_value()) {
-    std::cout << '\n' << err.value() << '\n'
+    std::cout << "\n Error: " << err.value() << "\n\n"
               << usage_str;
     
     return 1;

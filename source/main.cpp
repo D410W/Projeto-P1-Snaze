@@ -17,17 +17,20 @@ int main(int argc, char* argv[]) {
   Error err = running.validateArgs(argc, argv);
   
   if (err.has_value() || running.help) {
-    
     return running.usage(err);
-    
   }
 
   // The Game Loop.
-  // while (not SnazeSimulation::is_over()) {
-    // SnazeSimulation::process_events();
-    // SnazeSimulation::update();
-    // SnazeSimulation::render();
-  // }
+  while (not SnazeSimulation::is_over()) {
+    SnazeSimulation::process_events();
+    SnazeSimulation::update();
+    SnazeSimulation::render();
+  }
   return 0;
 }
 
+enum CellEnum {
+  WALL,
+  AIR,
+  APPLE,
+}
