@@ -8,7 +8,7 @@ add_executable( ${APP_NAME} main.cpp
   ${HEADER_FOLDER}/common.cpp
   ${HEADER_FOLDER}/running.cpp
   ${HEADER_FOLDER}/snake.cpp
-  # ${HEADER_FOLDER}/player.cpp
+  ${HEADER_FOLDER}/player.cpp
   ${HEADER_FOLDER}/simulation.cpp
 )
   

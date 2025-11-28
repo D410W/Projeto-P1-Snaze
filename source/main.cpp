@@ -5,7 +5,6 @@
 
 #include "running.hpp"
 #include "common.hpp"
-#include "snake.hpp"
 #include "simulation.hpp"
 
 #include <iostream>
@@ -39,38 +38,31 @@ int main(int argc, char* argv[]) {
     return running.usage(file_err);
   }
   
-  auto m_maze = simulation.mazes[0];
-  
-  for (int i = 0; i < m_maze.size(); ++i) {
-    for (int j = 0; j < m_maze[i].size(); ++j) {
-      std::string toout;
-      switch (m_maze[i][j]) {
-      case snz::CellEnum::WALL:
-        toout = "█";
-        break;
-      case snz::CellEnum::FREE:
-        toout = " ";
-        break;
-      case snz::CellEnum::INV_WALL:
-        toout = " ";
-        break;
-      }
-      std::cout << toout;
-    }
-    std::cout << std::endl;
-  }
+  // auto m_maze = simulation.mazes[0];
+  // for (int i = 0; i < m_maze.size(); ++i) {
+  //   for (int j = 0; j < m_maze[i].size(); ++j) {
+  //     std::string toout;
+  //     switch (m_maze[i][j]) {
+  //     case snz::CellEnum::WALL:
+  //       toout = "█";
+  //       break;
+  //     case snz::CellEnum::FREE:
+  //       toout = " ";
+  //       break;
+  //     case snz::CellEnum::INV_WALL:
+  //       toout = " ";
+  //       break;
+  //     }
+  //     std::cout << toout;
+  //   }
+  //   std::cout << std::endl;
+  // }
 
   // The Game Loop.
-  // while (not simulation.is_over()) {
-    // SnazeSimulation::process_events();
-    // simulation.update();
-    // simulation.render();
-  // }
+  while (not simulation.is_over()) {
+    // simulation.process_events();
+    simulation.update();
+    simulation.render();
+  }
   return 0;
 }
-
-// enum CellEnum {
-//   WALL,
-//   AIR,
-//   APPLE,
-// }
