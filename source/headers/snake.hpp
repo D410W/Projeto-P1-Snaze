@@ -7,7 +7,7 @@ namespace snz {
 struct Pos {
   int x;
   int y;
-}
+};
 
 class Snake {
   std::list<Pos> parts; //!< Snake parts' positions.
@@ -25,6 +25,6 @@ public:
   
   // std::array<bool, 4> available_positions();
   
-}
+}; 
 
-} // namespace snz
+}// namespace snz
