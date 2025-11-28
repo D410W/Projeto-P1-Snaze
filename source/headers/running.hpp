@@ -1,5 +1,7 @@
 #pragma once
 
+#include "common.hpp"
+
 #include <optional>
 #include <vector>
 #include <string>
@@ -10,10 +12,12 @@ namespace snz {
 /// CLI Arguments handler and storage class.
 class RunningOptions {
 public:
-  std::string game_file; //!< Passed levels file.
+  std::string maze_file; //!< Passed levels file.
+  snz::PlayerEnum player_type{ snz::PlayerEnum::BACKTRACKING };
   int lives{ 5 }; //!< Passed 'snake lives' number.
   int apples{ 10 }; //!< Passed 'number of apples' required to beat a level.
   int fps{ 10 };
+  
   bool help{ false }; //!< Did the user pass '-h'?
   
 private:

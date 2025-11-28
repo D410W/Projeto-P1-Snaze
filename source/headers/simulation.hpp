@@ -1,12 +1,30 @@
 #pragma once
 
-class SnazeSimulation {
-  vector<string> buffer;
+#include "common.hpp"
+#include "snake.hpp"
+#include "player.hpp"
 
+#include <filesystem>
+#include <vector>
+#include <optional>
+
+using Error = std::optional<std::string>;
+
+using Maze = std::vector<std::vector<snz::CellEnum>>;
+
+namespace snz {
+
+class SnazeSimulation {
+public:
+  std::vector<Maze> mazes;
+private:
+  std::vector<std::string> render_buffer;
+
+  // Player player;
   Snake snake;
-  Pos apple;
+  Pos spawn_pos;
   
-  Player player;
+  Pos apple_pos;
   
   int lives;
   int apples;
@@ -14,11 +32,16 @@ class SnazeSimulation {
   int lives_left;
   int apples_left;
   
-  vector<CellEnum> maze;
-  
 public:
-  SnazeSimulation(PlayerEnum) {
-    if (PlayerEnum == random)
-    this->player = RandomPlayer();
-  }
-}
+  SnazeSimulation(PlayerEnum);
+  
+  Error load_file(std::filesystem::path);
+  
+  void update();
+  void render() const;
+  
+  bool is_over() const;
+  
+};
+
+} // namespace snz

@@ -1,39 +1,7 @@
 #include "running.hpp" // This file implements some definitions from this .hpp
 
 #include <filesystem>
-#include <algorithm>
-#include <string_view>
 #include <iostream>
-
-std::optional<int> string_to_integer(const std::string_view str_num) {
-
-  int result{ 0 };
-  bool neg = false;
-  
-  constexpr int base = 10;
-
-  if (str_num.empty()) return std::nullopt;
-
-  if (str_num[0] == '-') {
-    neg = true;
-  } else if (isdigit(str_num[0])) {
-    result = str_num[0] - '0';
-  } else {
-    return std::nullopt;
-  }
-
-  for (size_t i = 1; i < str_num.length(); ++i) {
-    const char& c = str_num[i];
-    if (isdigit(c)) {
-      result *= base;
-      result += c - '0';
-    } else {
-      return std::nullopt;
-    }
-  }
-
-  return (neg ? -result : result);
-}
 
 namespace fs = std::filesystem;
 
@@ -47,7 +15,7 @@ Error snz::RunningOptions::parseArg(int argc, char** argv, int &i) {
   } else if (str == "--fps") {
     if (i + 1 == argc) return "No number passed after '--fps'.";
     
-    std::optional<int> num = string_to_integer(argv[++i]);
+    std::optional<int> num = snz::string_to_integer(argv[++i]);
     
     if (!num.has_value()) {
       return "Passed value '" + std::string(argv[i]) + "' isn't a number.";
@@ -59,7 +27,7 @@ Error snz::RunningOptions::parseArg(int argc, char** argv, int &i) {
   } else if (str == "--lives") {
     if (i + 1 == argc) return "No number passed after '--lives'.";
     
-    std::optional<int> num = string_to_integer(argv[++i]);
+    std::optional<int> num = snz::string_to_integer(argv[++i]);
     
     if (!num.has_value()) {
       return "Passed value '" + std::string(argv[i]) + "' isn't a number.";
@@ -71,7 +39,7 @@ Error snz::RunningOptions::parseArg(int argc, char** argv, int &i) {
   } else if (str == "--food") {
     if (i + 1 == argc) return "No number passed after '--food'.";
     
-    std::optional<int> num = string_to_integer(argv[++i]);
+    std::optional<int> num = snz::string_to_integer(argv[++i]);
     
     if (!num.has_value()) {
       return "Passed value '" + std::string(argv[i]) + "' isn't a number.";
@@ -80,6 +48,18 @@ Error snz::RunningOptions::parseArg(int argc, char** argv, int &i) {
     }
     
     this->apples = num.value();
+  } else if (str == "--playertype") {
+    if (i + 1 == argc) return "No number passed after '--playertype'.";
+    
+    std::string_view player = argv[++i];
+    
+    if (player == "random") {
+      this->player_type = snz::PlayerEnum::RANDOM;
+    } else if (player == "backtracking") {
+      this->player_type = snz::PlayerEnum::BACKTRACKING;
+    } else {
+      return "'" + std::string(player) + "' isn't a valid player choice.";
+    }
   } else {
     return "Passed value '" + std::string(str) + "' isn't a valid argument.";
   }
@@ -102,12 +82,12 @@ Error snz::RunningOptions::validateArgs(int argc, char** argv) {
         return "Passed file '" + std::string(argv[i]) + "' not found.";
       }
       
-      this->game_file = argv[i];
+      this->maze_file = argv[i];
       
     }
   }
   
-  if (this->game_file.empty()) return "No game file passed.";
+  if (this->maze_file.empty()) return "No game file passed.";
   
   return std::nullopt;
   

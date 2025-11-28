@@ -1,13 +1,10 @@
 #pragma once
 
+#include "common.hpp"
+
 #include <list>
 
 namespace snz {
-
-struct Pos {
-  int x;
-  int y;
-};
 
 class Snake {
   std::list<Pos> parts; //!< Snake parts' positions.
@@ -15,16 +12,18 @@ class Snake {
 public:
   Snake();
   
+  void respawn(Pos);
   void walk(DirectionEnum dir, bool ate = false);
 
-  std::pair<int,int> head(); //!< Returns the position of the snake's head.
-  std::pair<int,int> tail(); //!< Returns the position of the snake's tail.
-  int length(); //!< Returns the snake's length.
+  Pos head() const; //!< Returns the position of the snake's head.
+  Pos tail() const; //!< Returns the position of the snake's tail.
+  int length() const; //!< Returns the snake's length.
+  DirectionEnum facing_dir() const;
   
-  void respawn(Pos);
+  void draw() const;
   
   // std::array<bool, 4> available_positions();
   
-}; 
+};
 
-}// namespace snz
+} // namespace snz
