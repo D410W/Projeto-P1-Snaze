@@ -10,6 +10,7 @@ add_executable( ${APP_NAME} main.cpp
   ${HEADER_FOLDER}/snake.cpp
   ${HEADER_FOLDER}/player.cpp
   ${HEADER_FOLDER}/simulation.cpp
+  ${HEADER_FOLDER}/maze.cpp
 )
   
 target_compile_features( ${APP_NAME}  PUBLIC cxx_std_20 )

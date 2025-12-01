@@ -2,6 +2,7 @@
 
 #include "common.hpp"
 #include "snake.hpp"
+#include "maze.hpp"
 // #include "player.hpp"
 
 #include <filesystem>
@@ -10,19 +11,16 @@
 
 using Error = std::optional<std::string>;
 
-using Maze = std::vector<std::vector<snz::CellEnum>>;
-
 namespace snz {
 
 class SnazeSimulation {
 public:
-  std::vector<Maze> mazes;
+  std::vector<Maze> t_mazes;
 private:
-  std::vector<std::string> render_buffer;
+  std::vector<std::string> t_render_buffer;
 
   // Player player;
   Snake snake;
-  Pos spawn_pos;
   
   Pos apple_pos;
   
@@ -38,7 +36,7 @@ public:
   Error load_file(std::filesystem::path);
   
   void update();
-  void render() const;
+  void render();
   
   bool is_over() const;
   

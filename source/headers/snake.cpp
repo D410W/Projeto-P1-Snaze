@@ -2,17 +2,27 @@
 
 snz::Snake::Snake() {
   // initialize the snake's head.
-  this->parts.push_back( snz::Pos{0, 0} );
+  this->t_parts.push_back( snz::Pos{0, 0} );
+}
+
+snz::Snake::Snake(const Snake& other) : t_parts(other.t_parts) {}
+
+void snz::Snake::respawn(Pos spawn) {
+  
+  for (Pos &part : t_parts) {
+    part = spawn;
+  }
+  
 }
 
 void snz::Snake::walk(DirectionEnum dir, bool ate) {
   if (ate) {
-    parts.push_front(parts.front());
-  } else if (parts.size() > 1) {
+    t_parts.push_front(t_parts.front());
+  } else if (t_parts.size() > 1) {
     // push the body forward, excluding the head:
-    auto end_itr = parts.end();
+    auto end_itr = t_parts.end();
     
-    for (auto itr = std::prev(end_itr); itr != parts.begin(); ++itr) {
+    for (auto itr = std::prev(end_itr); itr != t_parts.begin(); ++itr) {
       auto prev_itr = std::prev(itr);
       
       *(itr) = *(prev_itr); // current body part receives the next body part's position.
@@ -22,16 +32,16 @@ void snz::Snake::walk(DirectionEnum dir, bool ate) {
   
   switch (dir) {
   case DirectionEnum::UP:
-    ++parts.begin()->y;
+    ++t_parts.begin()->y;
     break;
   case DirectionEnum::DOWN:
-    --parts.begin()->y;
+    --t_parts.begin()->y;
     break;
   case DirectionEnum::RIGHT:
-    ++parts.begin()->x;
+    ++t_parts.begin()->x;
     break;
   case DirectionEnum::LEFT:
-    --parts.begin()->x;
+    --t_parts.begin()->x;
     break;
   default:
     break;
@@ -39,21 +49,13 @@ void snz::Snake::walk(DirectionEnum dir, bool ate) {
   
 }
 
-snz::Pos snz::Snake::head() const { return parts.front(); }
-snz::Pos snz::Snake::tail() const { return parts.back(); }
-int snz::Snake::length() const { return parts.size(); }
-
-void snz::Snake::respawn(Pos spawn) {
-  
-  for (Pos &part : parts) {
-    part = spawn;
-  }
-  
-}
+snz::Pos snz::Snake::head() const { return t_parts.front(); }
+snz::Pos snz::Snake::tail() const { return t_parts.back(); }
+int snz::Snake::length() const { return t_parts.size(); }
 
 snz::DirectionEnum snz::Snake::facing_dir() const {
   
-  auto first = parts.begin();
+  auto first = t_parts.begin();
   
   snz::Pos head = *first;
   snz::Pos head_prev = *std::next(first);
@@ -82,6 +84,14 @@ snz::DirectionEnum snz::Snake::facing_dir() const {
   }
   
 }
+
+bool snz::Snake::is_at_Snake(Pos position) const {
+  for (const Pos &sp : t_parts) {
+    if (sp == position) return true;
+  }
+  return false;
+}
+
 
 void snz::Snake::draw() const {
 

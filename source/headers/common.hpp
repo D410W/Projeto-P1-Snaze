@@ -20,8 +20,11 @@ struct Pos {
   int y;
   
   Pos operator+(DirectionEnum rhs) const;
+  
+  bool operator==(Pos rhs) const;
 };
 
+/// Snake-player enum which dictates which pathfinding algorithm is being used. 
 enum class PlayerEnum {
   RANDOM = 0,
   BACKTRACKING,
@@ -29,6 +32,7 @@ enum class PlayerEnum {
   ASTAR,
 };
 
+/// 'Maze cell' enum. Stores what's in a specific position.
 enum class CellEnum : std::uint8_t {
     FREE = 0, //!< A free empty cell.
     WALL,     //!< A wall inside the maze.

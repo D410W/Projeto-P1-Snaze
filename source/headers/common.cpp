@@ -17,6 +17,10 @@ snz::Pos snz::Pos::operator+(snz::DirectionEnum rhs) const {
   }
 }
 
+bool snz::Pos::operator==(Pos rhs) const {
+  return (this->x == rhs.x) && (this->y == rhs.y);
+}
+
 std::optional<int> snz::string_to_integer(const std::string_view str_num) {
 
   int result{ 0 };
