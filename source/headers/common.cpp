@@ -2,6 +2,21 @@
 
 #include <string>
 
+snz::Pos snz::Pos::operator+(snz::DirectionEnum rhs) const {
+  switch (rhs) {
+  case snz::DirectionEnum::NONE:
+    return snz::Pos{this->x, this->y};
+  case snz::DirectionEnum::UP:
+    return snz::Pos{this->x, this->y + 1};
+  case snz::DirectionEnum::DOWN:
+    return snz::Pos{this->x, this->y - 1};
+  case snz::DirectionEnum::LEFT:
+    return snz::Pos{this->x - 1, this->y};
+  case snz::DirectionEnum::RIGHT:
+    return snz::Pos{this->x + 1, this->y};
+  }
+}
+
 std::optional<int> snz::string_to_integer(const std::string_view str_num) {
 
   int result{ 0 };

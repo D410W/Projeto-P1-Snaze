@@ -6,17 +6,20 @@
 
 namespace snz {
 
-struct Pos {
-  int x;
-  int y;
-};
-
 enum class DirectionEnum {
   NONE = 0,
   UP,
   DOWN,
   LEFT,
   RIGHT,
+};
+
+/// 'x, y' Position struct used for better positions manipulation. 
+struct Pos {
+  int x;
+  int y;
+  
+  Pos operator+(DirectionEnum rhs) const;
 };
 
 enum class PlayerEnum {
