@@ -2,11 +2,24 @@
 
 #include <iostream>
 #include <fstream>
+#include <thread>
 
 namespace fs = std::filesystem;
 
-snz::SnazeSimulation::SnazeSimulation(PlayerEnum pe) { // STUB
-  switch (pe) {
+snz::SnazeSimulation::SnazeSimulation(RunningOptions running) { // STUB  
+
+  this->lives = running.lives;
+  this->lives_left = this->lives;
+  
+  this->apples = running.apples;
+  this->apples_left = this->apples;
+    
+  this->start_time = std::chrono::steady_clock::now();
+  this->target_ms = std::chrono::duration_cast<Milliseconds>(
+    std::chrono::duration<float>(1.0/running.fps)
+  );
+  
+  switch (running.player_type) {
   case snz::PlayerEnum::RANDOM:
     // this->player = std::make_unique(snz::RandomPlayer);
     break;
@@ -102,9 +115,28 @@ void snz::SnazeSimulation::render() {
 
   t_mazes[0].draw(t_render_buffer);
   
+  std::cout << "This is the Snaze Simulation!!!\n\n";
+  
   for (std::string s : t_render_buffer) {
     std::cout << s << std::endl;
   }
+  
+}
+
+void snz::SnazeSimulation::wait() {
+  
+  end_time = std::chrono::steady_clock::now();
+  elapsed_time = end_time - start_time;
+  start_time += elapsed_time;
+  elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed_time);
+  
+  
+  
+  wait_ms = target_ms - elapsed_ms;
+  
+  if (wait_ms.count() <= 0) return;
+  
+  std::this_thread::sleep_for(wait_ms);
   
 }
 
