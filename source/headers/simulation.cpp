@@ -8,6 +8,8 @@ namespace fs = std::filesystem;
 
 snz::SnazeSimulation::SnazeSimulation(RunningOptions running) { // STUB  
 
+  srand(time(0));
+
   this->lives = running.lives;
   this->lives_left = this->lives;
   

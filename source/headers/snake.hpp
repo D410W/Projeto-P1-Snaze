@@ -20,7 +20,7 @@ public:
   int length() const; //!< Returns the Snake's length.
   Pos head() const; //!< Returns the position of the Snake's head.
   Pos tail() const; //!< Returns the position of the Snake's tail.
-  bool is_at_Snake(const Pos position) const; //!< Checks if there's a snake part in that position.
+  bool is_at_pos(const Pos position) const; //!< Checks if there's a snake part in that position.
   
   void draw() const;
   

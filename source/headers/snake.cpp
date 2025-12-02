@@ -85,7 +85,7 @@ snz::DirectionEnum snz::Snake::facing_dir() const {
   
 }
 
-bool snz::Snake::is_at_Snake(Pos position) const {
+bool snz::Snake::is_at_pos(Pos position) const {
   for (const Pos &sp : t_parts) {
     if (sp == position) return true;
   }
