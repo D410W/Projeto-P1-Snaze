@@ -1,12 +1,14 @@
 #include "simulation.hpp"
-
+#include "common.hpp"
+  
 #include <iostream>
 #include <fstream>
 #include <thread>
 
 namespace fs = std::filesystem;
 
-snz::SnazeSimulation::SnazeSimulation(RunningOptions running) { // STUB  
+snz::SnazeSimulation::SnazeSimulation(RunningOptions running) : 
+  player(running.player_type) { // STUB  
 
   srand(time(0));
 
@@ -20,21 +22,7 @@ snz::SnazeSimulation::SnazeSimulation(RunningOptions running) { // STUB
   this->target_ms = std::chrono::duration_cast<Milliseconds>(
     std::chrono::duration<float>(1.0/running.fps)
   );
-  
-  switch (running.player_type) {
-  case snz::PlayerEnum::RANDOM:
-    // this->player = std::make_unique(snz::RandomPlayer);
-    break;
-  case snz::PlayerEnum::BACKTRACKING:
-    // this->player = std::make_unique(snz::BacktrackingPlayer);
-    break;
-  case snz::PlayerEnum::BREADTH:
-    
-    break;
-  case snz::PlayerEnum::ASTAR:
-    
-    break;
-  }
+     
 }
 
 Error snz::SnazeSimulation::load_file(fs::path file_name) {
@@ -103,26 +91,87 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
   return std::nullopt;
 }
 
-void snz::SnazeSimulation::update() { // STUB
-  
-  // if (this->player->find_solution()) {
-  
-    // this->snake.move(this->player->chosen_dir);
-    
-  // }
+
+void snz::SnazeSimulation::spawn_apple(){
+   
+  Maze &active_maze = this->t_mazes[this->maze_index];
+
+  int test_x;
+  int test_y;
+
+  // Verificar esse pos após modificação da struct POS.
+   do {
+    test_x = rand() % active_maze.width();
+    test_y = rand() % active_maze.height();
+   } while (active_maze[test_y][test_x] == snz::CellEnum::WALL
+      or active_maze[test_y][test_x] == snz::CellEnum::INV_WALL
+      or snake.is_at_pos({test_x, test_y}));
+
+    this->apple_pos.x = test_x;
+    this->apple_pos.y = test_y;
   
 }
 
-void snz::SnazeSimulation::render() {
+void snz::SnazeSimulation::process_events(){
+   if(game_state == GameState::WELCOME){
+        
+      std::cin.get();
+      game_state = GameState::PLAYING;
+   }
 
+}
+
+
+void snz::SnazeSimulation::update() { // STUB
+  if(game_state == GameState::WELCOME){
+
+    std::cout << "Welcome to Snaze Simulation\n";
+    std::cout << "Press enter to start\n";
+
+  } else if (game_state == GameState::PLAYING){
+    
+    this->spawn_apple();
+    player.find_solution(snake, {1,1}, t_mazes[0]);
+
+  }
+
+}
+
+void snz::SnazeSimulation::render() {
+  if (game_state == GameState::PLAYING){
   t_mazes[0].draw(t_render_buffer);
-  
+
+  t_render_buffer[apple_pos.y][apple_pos.x] = '&';
+
+  // snake.draw(t_render_buffer);
+
+  while (this->player.moves_left() > 0) {
+    snz::DirectionEnum move = this->player.next_move();
+    switch (move) {
+    case (snz::DirectionEnum::UP):
+      std::cout << "up";
+      break;
+    case (snz::DirectionEnum::DOWN):
+      std::cout << "down";
+      break;
+    case (snz::DirectionEnum::LEFT):
+      std::cout << "left";
+      break;
+    case (snz::DirectionEnum::RIGHT):
+      std::cout << "right";
+      break;
+    default:
+      break;
+    }
+    std::cout << std::endl;
+  }
+
   std::cout << "This is the Snaze Simulation!!!\n\n";
   
   for (std::string s : t_render_buffer) {
     std::cout << s << std::endl;
   }
-  
+  }
 }
 
 void snz::SnazeSimulation::wait() {
@@ -131,7 +180,6 @@ void snz::SnazeSimulation::wait() {
   elapsed_time = end_time - start_time;
   start_time += elapsed_time;
   elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed_time);
-  
   
   
   wait_ms = target_ms - elapsed_ms;
@@ -143,7 +191,7 @@ void snz::SnazeSimulation::wait() {
 }
 
 bool snz::SnazeSimulation::is_over() const { // STUB
-  return true;
+  return false;
 }
 
 

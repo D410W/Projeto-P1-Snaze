@@ -4,21 +4,21 @@
 #include "maze.hpp"
 #include "snake.hpp"
 #include "common.hpp"
-#include "simulation.hpp"
-#include <stack> 
+#include <vector> 
 
 
 namespace snz {
 class Player {  
 private: 
-   std::stack<snz::DirectionEnum> moves;
-   
+   std::vector<snz::DirectionEnum> moves;
+   snz::PlayerEnum method;
 public:
-  Player();
+  Player(snz::PlayerEnum sol_method);
 
   bool find_solution(snz::Snake snake, snz::Pos food, const snz::Maze& maze);
 
   snz::DirectionEnum next_move();
+  size_t moves_left() const;
 
   snz::DirectionEnum random_move();
  

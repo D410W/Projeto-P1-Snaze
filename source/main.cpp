@@ -1,14 +1,14 @@
+
+
 /**!
  *  This program implements the Snake simulation.
  *  @author Selan R. dos Santos
  */
 
-#include "running.hpp"
 #include "common.hpp"
+#include "running.hpp"
 #include "simulation.hpp"
-
-#include <iostream>
-#include <thread>
+#include "player.hpp"
 
 using Error = std::optional<std::string>;
 
@@ -39,12 +39,20 @@ int main(int argc, char* argv[]) {
     return running.usage(file_err);
   }
 
-  // The Game Loop.  
-  while (simulation.is_over()) {
-    // simulation.process_events();
+  snz::Player p(snz::PlayerEnum::RANDOM);
+
+  //The Game Loop.  
+  //while (simulation.is_over()) {
+  
     simulation.update();
+    simulation.process_events();
+    simulation.update();
+    simulation.process_events();
+    
     simulation.render();
     simulation.wait();
-  }
+
+  //}
+
   return 0;
 }

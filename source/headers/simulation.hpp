@@ -4,7 +4,7 @@
 #include "snake.hpp"
 #include "maze.hpp"
 #include "running.hpp"
-// #include "player.hpp"
+ #include "player.hpp"
 
 #include <filesystem>
 #include <vector>
@@ -20,12 +20,19 @@ using Milliseconds = std::chrono::milliseconds;
 namespace snz {
 
 class SnazeSimulation {
-public:
-  std::vector<Maze> t_mazes;
 private:
+enum class GameState : std::uint8_t {
+        WELCOME, 
+        PLAYING, 
+        WAITING 
+ };
+
+ std::vector<Maze> t_mazes;
+  int maze_index{ 0 };
+
   std::vector<std::string> t_render_buffer;
   
-  // Player player;
+  Player player;
   Snake snake;
   
   Pos apple_pos;
@@ -36,6 +43,8 @@ private:
   int lives_left;
   int apples_left;
   
+  GameState game_state{GameState::WELCOME}; 
+
   TimePoint start_time;
   TimePoint end_time;
   TimeDuration elapsed_time;
@@ -48,6 +57,9 @@ public:
   
   Error load_file(std::filesystem::path);
   
+  void spawn_apple();
+
+  void process_events();
   void update();
   void render();
   void wait();
