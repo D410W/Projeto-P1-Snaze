@@ -39,20 +39,13 @@ int main(int argc, char* argv[]) {
     return running.usage(file_err);
   }
 
-  snz::Player p(snz::PlayerEnum::RANDOM);
-
-  //The Game Loop.  
-  //while (simulation.is_over()) {
-  
-    simulation.update();
-    simulation.process_events();
-    simulation.update();
-    simulation.process_events();
-    
+  // The Game Loop.  
+  while (!simulation.is_over()) {
     simulation.render();
+    simulation.process_events();
+    simulation.update();
     simulation.wait();
-
-  //}
+  }
 
   return 0;
 }

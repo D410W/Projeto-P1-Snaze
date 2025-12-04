@@ -28,7 +28,7 @@ public:
   const CellEnum& operator[](Pos position) const;
   
   /// Draw method which renders the Maze.
-  void draw(std::vector<std::string> &buffer) const;
+  void draw(std::vector<std::vector<std::string>> &buffer) const;
   
   [[nodiscard]] int height() const; //!< Access to the Maze's height.
   [[nodiscard]] int width() const; //!< Access to the Maze's width.

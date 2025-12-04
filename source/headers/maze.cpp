@@ -14,26 +14,30 @@ const snz::CellEnum& snz::Maze::operator[](Pos position) const {
   return t_cells[position.y * t_width + position.x];
 }
 
-void snz::Maze::draw(std::vector<std::string> &buffer) const {
+void snz::Maze::draw(std::vector<std::vector<std::string>> &buffer) const {
 
   buffer.resize(t_height);
   
   for (int i = 0; i < t_height; ++i) {
-    std::string toout;
+    buffer[i].resize(t_width);
+    
     for (int j = 0; j < t_width; ++j) {
+      std::string toout;
+      
       switch ((*this)[i][j]) {
       case snz::CellEnum::WALL:
-        toout += "█";
+        toout = "█";
         break;
       case snz::CellEnum::FREE:
-        toout += " ";
+        toout = " ";
         break;
       case snz::CellEnum::INV_WALL:
-        toout += " ";
+        toout = " ";
         break;
       }
+      
+      buffer[i][j] = toout;
     }
-    buffer[i] = toout;
   }
   
 }

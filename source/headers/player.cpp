@@ -32,7 +32,7 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
     for (auto &vec : visited) vec.resize(maze.width());
     // Snake Start position 
     snz::Pos start_pos = snake.head();
-    visited[start_pos.x][start_pos.y] = true; 
+    visited[start_pos.y][start_pos.x] = true; 
 
     // DFS 
     while(!to_explore.empty()){
@@ -42,7 +42,7 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
 
     snz::Snake cp_snake(snake);
     for (snz::DirectionEnum dir : current_path)
-        cp_snake.walk(dir);
+        cp_snake.move(dir);
 
     snz::Pos current_pos = cp_snake.head();
 
@@ -70,7 +70,7 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
             std::vector<snz::DirectionEnum> next_path(current_path);
             next_path.push_back(direction);
             to_explore.push(next_path);
-            visited[next_pos.x][next_pos.y] = true; 
+            visited[next_pos.y][next_pos.x] = true; 
         }
  
      }

@@ -8,7 +8,8 @@
 
 
 namespace snz {
-class Player {  
+
+class Player {
 private: 
    std::vector<snz::DirectionEnum> moves;
    snz::PlayerEnum method;
@@ -23,4 +24,5 @@ public:
   snz::DirectionEnum random_move();
  
 };
+
 } 

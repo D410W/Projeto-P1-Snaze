@@ -21,19 +21,20 @@ namespace snz {
 
 class SnazeSimulation {
 private:
-enum class GameState : std::uint8_t {
-        WELCOME, 
-        PLAYING, 
-        WAITING 
- };
+  enum class GameState : std::uint8_t {
+    WELCOME = 0,
+    PLAYING,
+    WAITING,
+    END
+  };
 
- std::vector<Maze> t_mazes;
-  int maze_index{ 0 };
-
-  std::vector<std::string> t_render_buffer;
+  std::vector<std::vector<std::string>> t_render_buffer; //!< Used by the other classes to render the maze.
+  
+  std::vector<Maze> t_mazes;
+  size_t active_maze{ 0 };
   
   Player player;
-  Snake snake;
+  Snake t_snake;
   
   Pos apple_pos;
   
@@ -48,8 +49,8 @@ enum class GameState : std::uint8_t {
   TimePoint start_time;
   TimePoint end_time;
   TimeDuration elapsed_time;
-  Milliseconds elapsed_ms;
-  Milliseconds target_ms;
+  TimeDuration target_time;
+  TimeDuration wait_time;
   Milliseconds wait_ms;
   
 public:

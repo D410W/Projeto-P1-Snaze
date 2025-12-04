@@ -3,6 +3,7 @@
 #include "common.hpp"
 
 #include <list>
+#include <vector>
 
 namespace snz {
 
@@ -14,7 +15,7 @@ public:
   Snake(const Snake& other);
   
   void respawn(Pos);
-  void walk(DirectionEnum dir, bool ate = false);
+  void move(DirectionEnum dir, bool ate = false);
 
   DirectionEnum facing_dir() const; //!< Returns the Snake's forward direction.
   int length() const; //!< Returns the Snake's length.
@@ -22,7 +23,7 @@ public:
   Pos tail() const; //!< Returns the position of the Snake's tail.
   bool is_at_pos(const Pos position) const; //!< Checks if there's a snake part in that position.
   
-  void draw() const;
+  void draw(std::vector<std::vector<std::string>> &render_buffer) const;
   
   // std::array<bool, 4> available_positions();
   
