@@ -20,6 +20,7 @@ struct Pos {
   int y;
   
   Pos operator+(DirectionEnum rhs) const;
+  Pos operator-(DirectionEnum rhs) const;
   
   bool operator==(Pos rhs) const;
 };

@@ -65,7 +65,9 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
            continue;
        // Is the next pos a Snake part?
         } else if (cp_snake.is_at_pos(next_pos)) {
-           continue; 
+           continue;
+        } else if(next_pos == cp_snake.head() - cp_snake.facing_dir()){
+            continue;
         } else {
             std::vector<snz::DirectionEnum> next_path(current_path);
             next_path.push_back(direction);
@@ -82,25 +84,54 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
 }
 
 
-snz::DirectionEnum snz::Player::next_move(){
+snz::DirectionEnum snz::Player::next_move(snz::Snake snake, const Maze& maze){
     if(!this->moves.empty()){
         snz::DirectionEnum next = this->moves.front();
         this->moves.erase(this->moves.begin());
         return next; 
     }
 
-    return random_move(); 
+    return random_move( snake, maze); 
 }
 
 size_t snz::Player::moves_left() const{
     return this->moves.size();
 }
 
-snz::DirectionEnum snz::Player::random_move(){
+snz::DirectionEnum snz::Player::random_move(snz::Snake snake, const Maze& maze){
+    return snz::DirectionEnum::UP;
+     std::vector<snz::DirectionEnum> possible_directions = {
+        snz::DirectionEnum::UP,
+        snz::DirectionEnum::DOWN,
+        snz::DirectionEnum::RIGHT,
+        snz::DirectionEnum::LEFT
+    }; 
      
+    for(size_t i = 0; i < possible_directions.size(); ++i){
+        snz::DirectionEnum direction = possible_directions[i];
+        // State the next pos.
+        snz::Pos next_pos = snake.head() + direction;
+        
+        // Is the next pos a Wall?
+        if (!(maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL)){
+            
+            continue;
+        // Is the next pos a Snake part?
+        } else if (!snake.is_at_pos(next_pos)) {
+            continue; 
+        } else if(!(next_pos == snake.head() - snake.facing_dir())){
+            continue;
+        } else {
+            possible_directions.erase(std::begin(possible_directions) + i);
+            i--;
+        }
+ 
+     }
+    
     // Select a random direction. 
-    int random = rand() % 4;
-    return static_cast<snz::DirectionEnum>(random); 
+
+    int random = rand() % possible_directions.size();
+    return possible_directions[random]; 
 
 }
 

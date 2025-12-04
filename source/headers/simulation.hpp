@@ -44,6 +44,9 @@ private:
   int lives_left;
   int apples_left;
   
+  int lives_max;
+  int apples_max; 
+
   GameState game_state{GameState::WELCOME}; 
 
   TimePoint start_time;
@@ -58,6 +61,8 @@ public:
   
   Error load_file(std::filesystem::path);
   
+  void snake_eat();
+
   void spawn_apple();
 
   void process_events();

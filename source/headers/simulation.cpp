@@ -92,6 +92,13 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
   return std::nullopt;
 }
 
+void snz::SnazeSimulation::snake_eat(){
+  
+  
+  
+
+}
+
 void snz::SnazeSimulation::spawn_apple(){
    
   Maze &active_maze = this->t_mazes[this->active_maze];
@@ -115,27 +122,42 @@ void snz::SnazeSimulation::spawn_apple(){
 void snz::SnazeSimulation::process_events(){
    if(game_state == GameState::WELCOME){
       std::cin.get();
+   } else if (game_state == GameState::WAITING){
+      std::cin.get();
    }
+
+
 }
 
 
-void snz::SnazeSimulation::update() { // STUB
+void snz::SnazeSimulation::update() { 
   if(game_state == GameState::WELCOME){
 
     this->spawn_apple();
     this->t_snake.respawn(t_mazes[active_maze].spawn_position());
+    player.find_solution(t_snake, apple_pos, t_mazes[0]);
     
     game_state = GameState::PLAYING;
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
     
+  
   } else if (game_state == GameState::PLAYING){
+        
+    bool ate = apple_pos == t_snake.head();
     
-    if (this->player.moves_left() == 0)
+    snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_maze]);
+    t_snake.move(move, ate );
+
+    if(ate) {
+      spawn_apple();
       player.find_solution(t_snake, apple_pos, t_mazes[0]);
-    
-    snz::DirectionEnum move = this->player.next_move();
-    t_snake.move(move);
-    
+      apples_left--;
+    }
+
+    if(apples_left == 0){
+      game_state = GameState::WAITING;
+    }
+
   }
 
 }
@@ -164,6 +186,9 @@ void snz::SnazeSimulation::render() {
       }
       std::cout << std::endl;
     }
+  } else if(game_state == GameState::WAITING){
+    std::cout << "Level ended!\n";
+    std::cout << "Press enter to play the next level.\n";
   }
 }
 
