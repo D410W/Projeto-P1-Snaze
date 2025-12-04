@@ -99,7 +99,7 @@ size_t snz::Player::moves_left() const{
 }
 
 snz::DirectionEnum snz::Player::random_move(snz::Snake snake, const Maze& maze){
-    return snz::DirectionEnum::UP;
+    // return snz::DirectionEnum::UP;
      std::vector<snz::DirectionEnum> possible_directions = {
         snz::DirectionEnum::UP,
         snz::DirectionEnum::DOWN,
