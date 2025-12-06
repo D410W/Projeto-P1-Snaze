@@ -8,14 +8,12 @@ snz::Snake::Snake() {
 snz::Snake::Snake(const Snake& other) : t_parts(other.t_parts) {}
 
 void snz::Snake::respawn(Pos spawn) {
-  
-  for (Pos &part : t_parts) {
-    part = spawn;
-  }
-  
+  t_parts.clear();
+  t_parts.push_back( spawn );
 }
 
 void snz::Snake::move(DirectionEnum dir, bool ate) {
+  this->facing_direction = dir;
   if (ate) {
     t_parts.push_front(t_parts.front());
   } else if (t_parts.size() > 1) {
@@ -40,33 +38,7 @@ int snz::Snake::length() const { return t_parts.size(); }
 
 snz::DirectionEnum snz::Snake::facing_dir() const {
   
-  auto first = t_parts.begin();
-  
-  snz::Pos head = *first;
-  snz::Pos head_prev = *std::next(first);
-  
-  int diff_x = head.x - head_prev.x;
-  int diff_y = head.y - head_prev.y;
-  
-  switch (diff_x) {
-  case 1:
-    return snz::DirectionEnum::RIGHT;
-    break;
-  case -1:
-    return snz::DirectionEnum::LEFT;
-    break;
-  default:
-    switch (diff_y) {
-    case 1:
-      return snz::DirectionEnum::UP;
-      break;
-    case -1:
-      return snz::DirectionEnum::DOWN;
-      break;
-    default:
-      return snz::DirectionEnum::NONE;
-    }
-  }
+  return facing_direction;
   
 }
 
@@ -80,8 +52,14 @@ bool snz::Snake::is_at_pos(Pos position) const {
 #include "tcolor.hpp"
 
 void snz::Snake::draw(std::vector<std::vector<std::string>> &render_buffer) const {
+  int counter = 0;
   for (auto itr = t_parts.begin(); itr != t_parts.end(); ++itr) {
     const Pos &part = *itr;
+    if (counter++ % 3 == 0) {
+      render_buffer[part.y][part.x] = TColor::colorize("█",
+                                                       TColor::GREEN);
+      continue;
+    }
     render_buffer[part.y][part.x] = TColor::colorize("█",
                                                      TColor::BRIGHT_GREEN);
   }

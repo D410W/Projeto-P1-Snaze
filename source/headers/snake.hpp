@@ -10,6 +10,8 @@ namespace snz {
 class Snake {
   std::list<Pos> t_parts; //!< Snake parts' positions.
   
+  DirectionEnum facing_direction{ DirectionEnum::NONE };
+  
 public:
   Snake();
   Snake(const Snake& other);

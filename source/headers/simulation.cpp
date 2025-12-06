@@ -112,7 +112,8 @@ void snz::SnazeSimulation::spawn_apple(){
     test_y = rand() % active_maze.height();
    } while (active_maze[test_y][test_x] == snz::CellEnum::WALL
       or active_maze[test_y][test_x] == snz::CellEnum::INV_WALL
-      or t_snake.is_at_pos({test_x, test_y}));
+      or t_snake.is_at_pos({test_x, test_y})
+      or (snz::Pos{test_x, test_y} == active_maze.spawn_position()));
 
     this->apple_pos.x = test_x;
     this->apple_pos.y = test_y;
@@ -143,14 +144,22 @@ void snz::SnazeSimulation::update() {
   
   } else if (game_state == GameState::PLAYING){
         
-    bool ate = apple_pos == t_snake.head();
-    
     snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_maze]);
-    t_snake.move(move, ate );
-
-    if(ate) {
-      spawn_apple();
+    
+    if (move == DirectionEnum::NONE) {
+      --lives_left;
+      this->t_snake.respawn(t_mazes[active_maze].spawn_position());
       player.find_solution(t_snake, apple_pos, t_mazes[0]);
+      return;
+    }
+    
+    bool ate = apple_pos == t_snake.head() + move;
+    t_snake.move(move, ate);
+
+    if (ate) {
+      spawn_apple();
+      // std::cout << apple_pos.x << ' ' << apple_pos.y << '\n';
+      /* std::cout << */ player.find_solution(t_snake, apple_pos, t_mazes[active_maze]);
       apples_left--;
     }
 

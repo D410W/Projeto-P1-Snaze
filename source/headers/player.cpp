@@ -36,46 +36,46 @@ bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maz
 
     // DFS 
     while(!to_explore.empty()){
-    // Start the snake position. 
-    std::vector<snz::DirectionEnum> current_path = to_explore.top();
-    to_explore.pop();
+        // Start the snake position. 
+        std::vector<snz::DirectionEnum> current_path = to_explore.top();
+        to_explore.pop();
 
-    snz::Snake cp_snake(snake);
-    for (snz::DirectionEnum dir : current_path)
-        cp_snake.move(dir);
+        snz::Snake cp_snake(snake);
+        for (snz::DirectionEnum dir : current_path)
+            cp_snake.move(dir);
 
-    snz::Pos current_pos = cp_snake.head();
+        snz::Pos current_pos = cp_snake.head();
 
-    // Checks if the current pos is the food.
-     if(current_pos.x == food.x && current_pos.y == food.y){
-        this->moves = current_path;
-        return true;
-     }
-     
-     // Iterate each possible direction
-     for(snz::DirectionEnum direction : possible_directions){
-        // State the next pos.
-        snz::Pos next_pos = current_pos + direction;
-        
-        // Is the next pos a Wall?
-        if(maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL){
-           continue;
-       // Is the next pos visited?
-        } else if (visited[next_pos.y][next_pos.x]){
-           continue;
-       // Is the next pos a Snake part?
-        } else if (cp_snake.is_at_pos(next_pos)) {
-           continue;
-        } else if(next_pos == cp_snake.head() - cp_snake.facing_dir()){
-            continue;
-        } else {
-            std::vector<snz::DirectionEnum> next_path(current_path);
-            next_path.push_back(direction);
-            to_explore.push(next_path);
-            visited[next_pos.y][next_pos.x] = true; 
+        // Checks if the current pos is the food.
+        if(current_pos == food){
+            this->moves = current_path;
+            return true;
         }
- 
-     }
+        
+        // Iterate each possible direction
+        for(snz::DirectionEnum direction : possible_directions){
+            // State the next pos.
+            snz::Pos next_pos = current_pos + direction;
+            
+            // Is the next pos a Wall?
+            if(maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL){
+                continue;
+                // Is the next pos visited?
+            } else if (visited[next_pos.y][next_pos.x]){
+                continue;
+                // Is the next pos a Snake part?
+            } else if (cp_snake.is_at_pos(next_pos)) {
+                continue;
+            } else if(next_pos == cp_snake.head() - cp_snake.facing_dir()){
+                continue;
+            } else {
+                std::vector<snz::DirectionEnum> next_path(current_path);
+                next_path.push_back(direction);
+                to_explore.push(next_path);
+                visited[next_pos.y][next_pos.x] = true; 
+            }
+    
+        }
 
     }
 
@@ -98,40 +98,51 @@ size_t snz::Player::moves_left() const{
     return this->moves.size();
 }
 
+#include <iostream>
+
 snz::DirectionEnum snz::Player::random_move(snz::Snake snake, const Maze& maze){
     // return snz::DirectionEnum::UP;
-     std::vector<snz::DirectionEnum> possible_directions = {
+     std::vector<snz::DirectionEnum> directions = {
         snz::DirectionEnum::UP,
         snz::DirectionEnum::DOWN,
         snz::DirectionEnum::RIGHT,
         snz::DirectionEnum::LEFT
     }; 
+    
+    std::array<bool, 4> possible_dirs;
+    possible_dirs.fill(true);
      
-    for(size_t i = 0; i < possible_directions.size(); ++i){
-        snz::DirectionEnum direction = possible_directions[i];
+    for(size_t i = 0; i < 4; ++i){
+        snz::DirectionEnum direction = directions[i];
         // State the next pos.
         snz::Pos next_pos = snake.head() + direction;
         
         // Is the next pos a Wall?
-        if (!(maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL)){
-            
-            continue;
-        // Is the next pos a Snake part?
-        } else if (!snake.is_at_pos(next_pos)) {
-            continue; 
-        } else if(!(next_pos == snake.head() - snake.facing_dir())){
-            continue;
-        } else {
-            possible_directions.erase(std::begin(possible_directions) + i);
-            i--;
+        if (maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL) {
+            // std::cout << "direction: " << (int)direction << " is wall.\n";
+            possible_dirs[i] = false;
+        } else if (snake.is_at_pos(next_pos)) {
+            // std::cout << "direction: " << (int)direction << " is snake.\n";
+            possible_dirs[i] = false;
+        } else if (next_pos == snake.head() - snake.facing_dir()){
+            // std::cout << "direction: " << (int)direction << " is back.\n";
+            possible_dirs[i] = false;
         }
  
      }
+     
+     for (int i = 3; i >= 0; --i) {
+        if (!possible_dirs[i]) {
+            directions.erase(directions.begin() + i);
+        }
+     }
     
     // Select a random direction. 
+    if (directions.size() == 0)
+        return DirectionEnum::NONE;
 
-    int random = rand() % possible_directions.size();
-    return possible_directions[random]; 
+    int random = rand() % directions.size();
+    return directions[random];
 
 }
 
