@@ -2,7 +2,8 @@
 
 /**!
  *  This program implements the Snake simulation.
- *  @author Selan R. dos Santos
+ *  @author Thales Justino D. da Costa
+ *  @author Guilherme Henrique S. de Melo
  */
 
 #include "common.hpp"
@@ -23,13 +24,6 @@ int main(int argc, char* argv[]) {
   if (cli_err.has_value() || running.help) {
     return running.usage(cli_err);
   }
-  
-  // Snake snake;
-  // snake.respawn({20,20});
-  
-  // std::cout << snake.head().x << ' ' << snake.head().y << '\n';
-  // snake.walk(DirectionEnum::UP);
-  // std::cout << snake.head().x << ' ' << snake.head().y << '\n';
   
   SnazeSimulation simulation(running);
   

@@ -21,25 +21,25 @@ namespace snz {
 
 class SnazeSimulation {
 private:
+  /// Game state enum. Used for handling in-game logic outside of the snake and the maze.
   enum class GameState : std::uint8_t {
     WELCOME = 0,
     PLAYING,
-    WAITING,
+    NEXT_LEVEL,
+    GAME_OVER,
     END
   };
 
   std::vector<std::vector<std::string>> t_render_buffer; //!< Used by the other classes to render the maze.
+  std::vector<Maze> t_mazes; //!< Stores the mazes as arrays of BoardEnum.
+  size_t active_level{ 0 }; //!< Represents the current level.
   
-  std::vector<Maze> t_mazes;
-  size_t active_maze{ 0 };
+  std::string player_input;
+  bool has_found_sol{ false };
   
   Player player;
   Snake t_snake;
-  
   Pos apple_pos;
-  
-  int lives;
-  int apples;
   
   int lives_left;
   int apples_left;

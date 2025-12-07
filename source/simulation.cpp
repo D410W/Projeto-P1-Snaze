@@ -4,6 +4,7 @@
 #include "tcolor.hpp"
 
 #include <iostream>
+#include <sstream>
 #include <fstream>
 #include <thread>
 
@@ -14,11 +15,11 @@ snz::SnazeSimulation::SnazeSimulation(RunningOptions running) :
 
   srand(time(0));
 
-  this->lives = running.lives;
-  this->lives_left = this->lives;
+  this->lives_max = running.lives;
+  this->lives_left = running.lives;
   
-  this->apples = running.apples;
-  this->apples_left = this->apples;
+  this->apples_max = running.apples;
+  this->apples_left = running.apples;
     
   this->target_time = std::chrono::duration_cast<TimeDuration>(
     std::chrono::duration<double>(1.0/running.fps)
@@ -37,9 +38,17 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
   std::vector<snz::CellEnum> maze_vec;
   std::vector<snz::CellEnum> line;
   
-  while (!ifs.eof()) {
-    std::string sheight, swidth;
-    ifs >> sheight >> swidth;
+  while (true) {
+    maze_vec.clear();
+    line.clear();
+    
+    std::string sheight, swidth, size_line;
+    if (!std::getline(ifs, size_line)) break;
+    
+    std::stringstream size_oss(size_line);
+    if (!(size_oss >> sheight)) break;
+    if (!(size_oss >> swidth)) break;
+    
     int height, width;
     snz::Pos spawn_pos;
     
@@ -57,12 +66,11 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
     maze_vec.reserve(height * width);
     
     for (int i = 0; i < height; ++i) {
-      for (int j = 0; j < width; ++j) {
-        if (ifs.peek() == '\n') ifs.get();
+      std::string this_line;
+      if (!std::getline(ifs, this_line)) return structure_err;
       
-        if (ifs.eof()) return structure_err;
-        
-        char c = ifs.get();
+      for (int j = 0; j < this_line.length(); ++j) {
+        char &c = this_line[j];
         
         switch (c) {
         case '#':
@@ -85,7 +93,7 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
       maze_vec.insert(std::end(maze_vec), std::begin(line), std::end(line));
       line.clear();
     }
-    
+    std::cout << height << ' ' << width << '\n';
     this->t_mazes.push_back(Maze(maze_vec, height, width, spawn_pos));
   }
   
@@ -101,7 +109,7 @@ void snz::SnazeSimulation::snake_eat(){
 
 void snz::SnazeSimulation::spawn_apple(){
    
-  Maze &active_maze = this->t_mazes[this->active_maze];
+  Maze &active_maze = this->t_mazes[this->active_level];
 
   int test_x;
   int test_y;
@@ -121,13 +129,15 @@ void snz::SnazeSimulation::spawn_apple(){
 }
 
 void snz::SnazeSimulation::process_events(){
-   if(game_state == GameState::WELCOME){
-      std::cin.get();
-   } else if (game_state == GameState::WAITING){
-      std::cin.get();
-   }
-
-
+  std::string input;
+  if (game_state == GameState::WELCOME) {
+      std::getline(std::cin, input);
+  } else if (game_state == GameState::NEXT_LEVEL) {
+      std::getline(std::cin, input);
+  } else if (game_state == GameState::GAME_OVER) {
+      std::getline(std::cin, input);
+  }
+  this->player_input = input;
 }
 
 
@@ -135,8 +145,8 @@ void snz::SnazeSimulation::update() {
   if(game_state == GameState::WELCOME){
 
     this->spawn_apple();
-    this->t_snake.respawn(t_mazes[active_maze].spawn_position());
-    player.find_solution(t_snake, apple_pos, t_mazes[0]);
+    this->t_snake.respawn(t_mazes[active_level].spawn_position());
+    this->has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
     
     game_state = GameState::PLAYING;
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
@@ -144,12 +154,12 @@ void snz::SnazeSimulation::update() {
   
   } else if (game_state == GameState::PLAYING){
         
-    snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_maze]);
+    snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_level]);
     
     if (move == DirectionEnum::NONE) {
       --lives_left;
-      this->t_snake.respawn(t_mazes[active_maze].spawn_position());
-      player.find_solution(t_snake, apple_pos, t_mazes[0]);
+      this->t_snake.respawn(t_mazes[active_level].spawn_position());
+      this->has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
       return;
     }
     
@@ -159,14 +169,52 @@ void snz::SnazeSimulation::update() {
     if (ate) {
       spawn_apple();
       // std::cout << apple_pos.x << ' ' << apple_pos.y << '\n';
-      /* std::cout << */ player.find_solution(t_snake, apple_pos, t_mazes[active_maze]);
+      this->has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
       apples_left--;
     }
 
-    if(apples_left == 0){
-      game_state = GameState::WAITING;
+    if (apples_left == 0){
+      game_state = GameState::NEXT_LEVEL;
     }
-
+    
+    if (lives_left == 0) {
+      game_state = GameState::GAME_OVER;
+    }
+  
+  } else if (game_state == GameState::NEXT_LEVEL) {
+    if (player_input == "q") {
+      game_state = GameState::END;
+    } else if (player_input == "") {
+      lives_left = lives_max;
+      apples_left = apples_max;
+      ++active_level;
+      
+      game_state = GameState::PLAYING;
+      if (active_level >= t_mazes.size()) { // end game logic
+        game_state = GameState::END;
+      } else { // respawn logic
+        t_snake.respawn(t_mazes[active_level].spawn_position());
+        spawn_apple();
+        has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
+      }
+    }
+    
+    this->start_time = std::chrono::steady_clock::now() - this->target_time;
+  } else if (game_state == GameState::GAME_OVER) {
+    if (player_input == "r") {
+      active_level = 0;
+      lives_left = lives_max;
+      
+      t_snake.respawn(t_mazes[active_level].spawn_position());
+      spawn_apple();
+      has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
+      // player_score = 0; TODO
+      game_state = GameState::PLAYING;
+    } else if (player_input == "") {
+      game_state = GameState::END;
+    }
+    
+    this->start_time = std::chrono::steady_clock::now() - this->target_time;
   }
 
 }
@@ -176,18 +224,21 @@ void snz::SnazeSimulation::render() {
     std::cout << "Welcome to Snaze Simulation\n";
     std::cout << "Press enter to start\n";
   } else if (game_state == GameState::PLAYING){
-    t_mazes[0].draw(t_render_buffer);
-    t_snake.draw(t_render_buffer);
+    t_mazes[active_level].draw(t_render_buffer);
     t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
+    t_snake.draw(t_render_buffer);
     
     std::cout << " -=- Snaze Simulation -=-\n"
-              << "[Level: " << active_maze+1 << "] "
+              << "[Level: " << active_level+1 << "] "
               << "[Apples left: " << apples_left << "] "
               << "[Remaining lives: " << lives_left << "] "
-              << "[Snake's length: " << t_snake.length() << "]"
-              << "\n";
+              << "[Snake's length: " << t_snake.length() << "]";
     
-    std::cout << "\n";
+    if (!has_found_sol) {
+      std::cout << " [Didn't find solution!]";
+    }
+    
+    std::cout << "\n\n";
     
     for (std::vector<std::string> vec_s : t_render_buffer) {
       for (std::string s : vec_s) {
@@ -195,9 +246,19 @@ void snz::SnazeSimulation::render() {
       }
       std::cout << std::endl;
     }
-  } else if(game_state == GameState::WAITING){
-    std::cout << "Level ended!\n";
-    std::cout << "Press enter to play the next level.\n";
+  } else if(game_state == GameState::NEXT_LEVEL){
+    std::cout << "Level ended!" << std::endl;
+    
+    if (active_level + 2 > t_mazes.size()) {
+      std::cout << "All levels were beaten! Press enter to close the game." << std::endl;
+    } else {
+      std::cout << "Press enter to play the next level ( level " << active_level+2 << " )." << std::endl;
+      std::cout << "If you wish, you may exit the game with 'q'." << std::endl;
+    }
+  } else if(game_state == GameState::GAME_OVER){
+    std::cout << "The snake has lost all it's lives!" << std::endl;
+    std::cout << "Press enter to close the game." << std::endl;
+    std::cout << "If you wish, enter 'r' to restart the game." << std::endl;
   }
 }
 
