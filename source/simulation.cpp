@@ -93,7 +93,7 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
       maze_vec.insert(std::end(maze_vec), std::begin(line), std::end(line));
       line.clear();
     }
-    std::cout << height << ' ' << width << '\n';
+    // std::cout << height << ' ' << width << '\n';
     this->t_mazes.push_back(Maze(maze_vec, height, width, spawn_pos));
   }
   
@@ -151,9 +151,7 @@ void snz::SnazeSimulation::update() {
     game_state = GameState::PLAYING;
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
     
-  
   } else if (game_state == GameState::PLAYING){
-        
     snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_level]);
     
     if (move == DirectionEnum::NONE) {
@@ -180,50 +178,62 @@ void snz::SnazeSimulation::update() {
     if (lives_left == 0) {
       game_state = GameState::GAME_OVER;
     }
-  
   } else if (game_state == GameState::NEXT_LEVEL) {
     if (player_input == "q") {
+    
       game_state = GameState::END;
+      
     } else if (player_input == "") {
+    
       lives_left = lives_max;
       apples_left = apples_max;
       ++active_level;
       
       game_state = GameState::PLAYING;
       if (active_level >= t_mazes.size()) { // end game logic
+      
         game_state = GameState::END;
+        
       } else { // respawn logic
+      
         t_snake.respawn(t_mazes[active_level].spawn_position());
         spawn_apple();
         has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
+        
       }
     }
     
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
   } else if (game_state == GameState::GAME_OVER) {
     if (player_input == "r") {
+    
       active_level = 0;
       lives_left = lives_max;
       
       t_snake.respawn(t_mazes[active_level].spawn_position());
       spawn_apple();
       has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
-      // player_score = 0; TODO
+
       game_state = GameState::PLAYING;
+      
     } else if (player_input == "") {
+    
       game_state = GameState::END;
+      
     }
     
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
   }
-
 }
 
 void snz::SnazeSimulation::render() {
   if (game_state == GameState::WELCOME) {
+  
     std::cout << "Welcome to Snaze Simulation\n";
     std::cout << "Press enter to start\n";
+    
   } else if (game_state == GameState::PLAYING){
+  
     t_mazes[active_level].draw(t_render_buffer);
     t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
     t_snake.draw(t_render_buffer);
@@ -246,7 +256,9 @@ void snz::SnazeSimulation::render() {
       }
       std::cout << std::endl;
     }
+    
   } else if(game_state == GameState::NEXT_LEVEL){
+  
     std::cout << "Level ended!" << std::endl;
     
     if (active_level + 2 > t_mazes.size()) {
@@ -255,10 +267,13 @@ void snz::SnazeSimulation::render() {
       std::cout << "Press enter to play the next level ( level " << active_level+2 << " )." << std::endl;
       std::cout << "If you wish, you may exit the game with 'q'." << std::endl;
     }
+    
   } else if(game_state == GameState::GAME_OVER){
+  
     std::cout << "The snake has lost all it's lives!" << std::endl;
     std::cout << "Press enter to close the game." << std::endl;
     std::cout << "If you wish, enter 'r' to restart the game." << std::endl;
+    
   }
 }
 
