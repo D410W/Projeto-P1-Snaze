@@ -56,6 +56,8 @@ private:
   TimeDuration wait_time;
   Milliseconds wait_ms;
   
+  void render_basic();
+  
 public:
   SnazeSimulation(RunningOptions);
   

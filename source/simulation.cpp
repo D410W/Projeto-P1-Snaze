@@ -130,16 +130,16 @@ void snz::SnazeSimulation::spawn_apple(){
 
 void snz::SnazeSimulation::process_events(){
   std::string input;
-  if (game_state == GameState::WELCOME) {
-      std::getline(std::cin, input);
-  } else if (game_state == GameState::NEXT_LEVEL) {
-      std::getline(std::cin, input);
-  } else if (game_state == GameState::GAME_OVER) {
-      std::getline(std::cin, input);
+  
+  if (game_state == GameState::WELCOME || 
+      game_state == GameState::NEXT_LEVEL || 
+      game_state == GameState::GAME_OVER) {
+    
+    std::getline(std::cin, input);
   }
+  
   this->player_input = input;
 }
-
 
 void snz::SnazeSimulation::update() { 
   if(game_state == GameState::WELCOME){
@@ -226,6 +226,32 @@ void snz::SnazeSimulation::update() {
   }
 }
 
+void snz::SnazeSimulation::render_basic() {
+  t_mazes[active_level].draw(t_render_buffer);
+  t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
+  t_snake.draw(t_render_buffer);
+  
+  std::cout << " -=- Snaze Simulation -=-\n"
+            << "[Level: " << active_level+1 << "] "
+            << "[Apples left: " << apples_left << "] "
+            << "[Remaining lives: " << lives_left << "]\n"
+            << "[Snake's length: " << t_snake.length() << "] "
+            << "[Player score: " << 1 << "]";
+  
+  if (!has_found_sol) {
+    std::cout << " [Didn't find solution!]";
+  }
+  
+  std::cout << "\n\n";
+  
+  for (std::vector<std::string> vec_s : t_render_buffer) {
+    for (std::string s : vec_s) {
+      std::cout << s << s;
+    }
+    std::cout << std::endl;
+  }
+}
+
 void snz::SnazeSimulation::render() {
   if (game_state == GameState::WELCOME) {
   
@@ -234,41 +260,27 @@ void snz::SnazeSimulation::render() {
     
   } else if (game_state == GameState::PLAYING){
   
-    t_mazes[active_level].draw(t_render_buffer);
-    t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
-    t_snake.draw(t_render_buffer);
+    render_basic();
     
-    std::cout << " -=- Snaze Simulation -=-\n"
-              << "[Level: " << active_level+1 << "] "
-              << "[Apples left: " << apples_left << "] "
-              << "[Remaining lives: " << lives_left << "] "
-              << "[Snake's length: " << t_snake.length() << "]";
-    
-    if (!has_found_sol) {
-      std::cout << " [Didn't find solution!]";
-    }
-    
-    std::cout << "\n\n";
-    
-    for (std::vector<std::string> vec_s : t_render_buffer) {
-      for (std::string s : vec_s) {
-        std::cout << s << s;
-      }
-      std::cout << std::endl;
-    }
+    std::cout << "\n\n\n";
     
   } else if(game_state == GameState::NEXT_LEVEL){
+  
+    // rendering the map
+    render_basic();
   
     std::cout << "Level ended!" << std::endl;
     
     if (active_level + 2 > t_mazes.size()) {
-      std::cout << "All levels were beaten! Press enter to close the game." << std::endl;
+      std::cout << "\nAll levels were beaten! Press enter to close the game." << std::endl;
     } else {
       std::cout << "Press enter to play the next level ( level " << active_level+2 << " )." << std::endl;
       std::cout << "If you wish, you may exit the game with 'q'." << std::endl;
     }
     
   } else if(game_state == GameState::GAME_OVER){
+  
+    render_basic();
   
     std::cout << "The snake has lost all it's lives!" << std::endl;
     std::cout << "Press enter to close the game." << std::endl;
