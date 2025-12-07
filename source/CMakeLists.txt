@@ -1,16 +1,16 @@
 #=== Puzzle Generator ===
 
 set ( SRC_FOLDER "${CMAKE_SOURCE_DIR}/source" )
-set ( HEADER_FOLDER "${SRC_FOLDER}/headers" )
+set ( HEADER_FOLDER "${CMAKE_SOURCE_DIR}/headers" )
 set ( APP_NAME "snaze")
 
 add_executable( ${APP_NAME} main.cpp
-  ${HEADER_FOLDER}/common.cpp
-  ${HEADER_FOLDER}/running.cpp
-  ${HEADER_FOLDER}/snake.cpp
-  ${HEADER_FOLDER}/player.cpp
-  ${HEADER_FOLDER}/simulation.cpp
-  ${HEADER_FOLDER}/maze.cpp
+  ${SRC_FOLDER}/common.cpp
+  ${SRC_FOLDER}/running.cpp
+  ${SRC_FOLDER}/snake.cpp
+  ${SRC_FOLDER}/player.cpp
+  ${SRC_FOLDER}/simulation.cpp
+  ${SRC_FOLDER}/maze.cpp
 )
   
 target_compile_features( ${APP_NAME}  PUBLIC cxx_std_20 )
