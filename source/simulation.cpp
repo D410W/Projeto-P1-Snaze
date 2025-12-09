@@ -185,6 +185,7 @@ void snz::SnazeSimulation::update() {
       lives_left = lives_max;
       apples_left = apples_max;
       ++active_level;
+      this->player_score += 500 * this->lives_left;
       
       game_state = GameState::PLAYING;
       if (active_level >= t_mazes.size()) { // end game logic
