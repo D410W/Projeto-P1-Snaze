@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.hpp"
+#include "tcolor.hpp"
 
 #include <list>
 #include <vector>
@@ -25,7 +26,7 @@ public:
   Pos tail() const; //!< Returns the position of the Snake's tail.
   bool is_at_pos(const Pos position) const; //!< Checks if there's a snake part in that position.
   
-  void draw(std::vector<std::vector<std::string>> &render_buffer) const;
+  void draw(std::vector<std::vector<std::string>> &render_buffer, std::pair<short, short> color = {TColor::GREEN, TColor::BRIGHT_GREEN}) const;
   
   // std::array<bool, 4> available_positions();
   

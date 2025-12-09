@@ -21,9 +21,10 @@ int main(int argc, char* argv[]) {
   
   Error cli_err = running.validateArgs(argc, argv);
   
-  if (cli_err.has_value() || running.help) {
+  if (running.help) 
+    return running.usage(std::nullopt);
+  else if (cli_err.has_value()) 
     return running.usage(cli_err);
-  }
   
   SnazeSimulation simulation(running);
   

@@ -57,6 +57,10 @@ Error snz::RunningOptions::parseArg(int argc, char** argv, int &i) {
       this->player_type = snz::PlayerEnum::RANDOM;
     } else if (player == "backtracking") {
       this->player_type = snz::PlayerEnum::BACKTRACKING;
+    } else if (player == "shortest_path") {
+      this->player_type = snz::PlayerEnum::SHORTEST;
+    } else if (player == "absolute") {
+      this->player_type = snz::PlayerEnum::ABSOLUTE;
     } else {
       return "'" + std::string(player) + "' isn't a valid player choice.";
     }
@@ -100,7 +104,12 @@ int snz::RunningOptions::usage(Error err = std::nullopt) {
     --fps <num> Number of frames (board) presented per second. Default = 10.
     --lives <num> Number of lives the snake shall have. Default = 5.
     --food <num> Number of food pellets for the entire simulation. Default = 10.
-    --playertype <type> Type of snake intelligence: random, backtracking. Default = backtracking.
+    --playertype <type> Type of snake intelligence:
+        random: Picks a random move that hopefully won't kill the snake.
+        backtracking: Picks a route based on DFS.
+        shortest_path: Picks a path based on BFS
+        absolute: Uses all methods and tries to always find a path (more computationally expensive).
+      Default = backtracking.
 )";
 
   if (err.has_value()) {

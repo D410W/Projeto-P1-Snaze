@@ -37,6 +37,7 @@ private:
   std::string player_input;
   bool has_found_sol{ false };
   
+  int player_score{ 0 };
   Player player;
   Snake t_snake;
   Pos apple_pos;

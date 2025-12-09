@@ -100,13 +100,6 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
   return std::nullopt;
 }
 
-void snz::SnazeSimulation::snake_eat(){
-  
-  
-  
-
-}
-
 void snz::SnazeSimulation::spawn_apple(){
    
   Maze &active_maze = this->t_mazes[this->active_level];
@@ -150,6 +143,7 @@ void snz::SnazeSimulation::update() {
     
     game_state = GameState::PLAYING;
     this->start_time = std::chrono::steady_clock::now() - this->target_time;
+    this->player_score = 500 * this->lives_left;
     
   } else if (game_state == GameState::PLAYING){
     snz::DirectionEnum move = this->player.next_move(t_snake, t_mazes[active_level]);
@@ -166,9 +160,12 @@ void snz::SnazeSimulation::update() {
 
     if (ate) {
       spawn_apple();
-      // std::cout << apple_pos.x << ' ' << apple_pos.y << '\n';
+      player_score += 500 * this->lives_left;
+
       this->has_found_sol = player.find_solution(t_snake, apple_pos, t_mazes[active_level]);
       apples_left--;
+    } else {
+      player_score -= 20.0 / t_snake.length();
     }
 
     if (apples_left == 0){
@@ -229,17 +226,21 @@ void snz::SnazeSimulation::update() {
 void snz::SnazeSimulation::render_basic() {
   t_mazes[active_level].draw(t_render_buffer);
   t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
-  t_snake.draw(t_render_buffer);
+  if (player.moves_left() == 0) {
+    t_snake.draw(t_render_buffer, {TColor::YELLOW, TColor::BRIGHT_YELLOW});
+  } else {
+    t_snake.draw(t_render_buffer);
+  }
   
   std::cout << " -=- Snaze Simulation -=-\n"
             << "[Level: " << active_level+1 << "] "
             << "[Apples left: " << apples_left << "] "
             << "[Remaining lives: " << lives_left << "]\n"
             << "[Snake's length: " << t_snake.length() << "] "
-            << "[Player score: " << 1 << "]";
+            << "[Player score: " << player_score << "]";
   
   if (!has_found_sol) {
-    std::cout << " [Didn't find solution!]";
+    std::cout << TColor::colorize(" [Didn't find solution!]", TColor::YELLOW);
   }
   
   std::cout << "\n\n";

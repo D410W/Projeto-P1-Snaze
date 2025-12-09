@@ -29,7 +29,8 @@ struct Pos {
 enum class PlayerEnum {
   RANDOM = 0,
   BACKTRACKING,
-  BREADTH,
+  SHORTEST,
+  ABSOLUTE,
   ASTAR,
 };
 

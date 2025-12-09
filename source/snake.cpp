@@ -5,7 +5,7 @@ snz::Snake::Snake() {
   this->t_parts.push_back( snz::Pos{0, 0} );
 }
 
-snz::Snake::Snake(const Snake& other) : t_parts(other.t_parts) {}
+snz::Snake::Snake(const Snake& other) : t_parts(other.t_parts), facing_direction(other.facing_direction) {}
 
 void snz::Snake::respawn(Pos spawn) {
   t_parts.clear();
@@ -14,6 +14,7 @@ void snz::Snake::respawn(Pos spawn) {
 
 void snz::Snake::move(DirectionEnum dir, bool ate) {
   this->facing_direction = dir;
+
   if (ate) {
     t_parts.push_front(t_parts.front());
   } else if (t_parts.size() > 1) {
@@ -49,18 +50,17 @@ bool snz::Snake::is_at_pos(Pos position) const {
   return false;
 }
 
-#include "tcolor.hpp"
-
-void snz::Snake::draw(std::vector<std::vector<std::string>> &render_buffer) const {
+void snz::Snake::draw(std::vector<std::vector<std::string>> &render_buffer, std::pair<short, short> color) const {
   int counter = 0;
+  
   for (auto itr = t_parts.begin(); itr != t_parts.end(); ++itr) {
     const Pos &part = *itr;
     if (counter++ % 3 == 0) {
       render_buffer[part.y][part.x] = TColor::colorize("█",
-                                                       TColor::GREEN);
+                                                       color.first);
       continue;
     }
     render_buffer[part.y][part.x] = TColor::colorize("█",
-                                                     TColor::BRIGHT_GREEN);
+                                                     color.second);
   }
 }
