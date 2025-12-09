@@ -97,7 +97,7 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
     
     bool breadth;
     bool check_exit; // check if the found solution doesn't kill the snake later.
-    bool better_mem = false;
+    bool better_mem; // use the map<head_pos, tail_pos, facing_dir>.
     
     // std::cout << iter << '\n';
     
@@ -148,7 +148,7 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
 
         // Checks if the current pos is the food.
         if(current_pos == food){
-            if (check_exit && !absolute_solution(cp_snake, snake.head(), maze, 4)) {
+            if (check_exit && !absolute_solution(cp_snake, snake.tail(), maze, 4)) {
                 continue; // If it doesn't find an exit, eliminates this branch.
             }
             this->moves = current_path;

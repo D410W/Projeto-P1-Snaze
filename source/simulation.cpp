@@ -300,6 +300,11 @@ void snz::SnazeSimulation::wait() {
   wait_ms = std::chrono::duration_cast<std::chrono::milliseconds>(wait_time);
   
   if (wait_ms.count() <= 0) {
+    
+    if (wait_ms.count() <= 100) {
+      start_time = std::chrono::steady_clock::now();
+    }
+    
     return;
   }
   
