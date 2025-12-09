@@ -5,7 +5,7 @@
 #include <iostream>
 #include <unordered_map>
 
-struct MyTupleHash { // used in the memory hashtable which is indexed by tuple{head_pos, tail_pos, facing_dir}.
+struct TupleHash { // used in the memory hashtable which is indexed by tuple{head_pos, tail_pos, facing_dir}.
     std::size_t operator()(const std::tuple<snz::Pos, snz::Pos, snz::DirectionEnum>& k) const {
         std::size_t h1 = std::hash<int>{}(get<0>(k).x ^ get<0>(k).y);
         std::size_t h2 = std::hash<int>{}(get<1>(k).x ^ get<1>(k).y);
@@ -130,7 +130,7 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
     
     // Marks if visited 
     std::vector<std::vector< std::array<bool,4> >> visited;
-    std::unordered_map<std::tuple<snz::Pos, snz::Pos, snz::DirectionEnum>, bool, MyTupleHash> visited_tail;
+    std::unordered_map<std::tuple<snz::Pos, snz::Pos, snz::DirectionEnum>, bool, TupleHash> visited_tail;
         
     visited.resize(maze.height());
     for (auto &vec : visited) vec.resize(maze.width());
