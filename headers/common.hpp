@@ -6,6 +6,9 @@
 
 namespace snz {
 
+
+
+
 enum class DirectionEnum {
   NONE = 0,
   UP,
@@ -40,6 +43,7 @@ enum class CellEnum : std::uint8_t {
     WALL,     //!< A wall inside the maze.
     INV_WALL, //!< An invisible wall, to support irregular shape mazes.
 };
+
 
 std::optional<int> string_to_integer(const std::string_view str_num);
 

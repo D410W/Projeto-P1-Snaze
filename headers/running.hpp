@@ -30,6 +30,7 @@ public:
   /// Validates cli arguments and fills it with the arguments passed via CLI. Returns optional<string> which represent errors.
   [[nodiscard]] Error validateArgs(int argc, char** argv);
   
+  /// Prints a error message along with the help screen. 
   int usage(Error);
 
 };

@@ -62,12 +62,13 @@ private:
 public:
   SnazeSimulation(RunningOptions);
   
+  /// Load a maze file.
   Error load_file(std::filesystem::path);
-  
-  void snake_eat();
-
+    
+  /// Spawn a new food on the Maze. 
   void spawn_apple();
-
+ 
+  /// State machine functions. 
   void process_events();
   void update();
   void render();

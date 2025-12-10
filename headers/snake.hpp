@@ -17,7 +17,10 @@ public:
   Snake();
   Snake(const Snake& other);
   
+  /// Treat the new snake position after death. 
   void respawn(Pos);
+
+  /// Move the snake and increase its body if ate.
   void move(DirectionEnum dir, bool ate = false);
 
   DirectionEnum facing_dir() const; //!< Returns the Snake's forward direction.

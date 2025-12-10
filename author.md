@@ -2,22 +2,33 @@
 
 Preencha os dados abaixo para identificar a autoria do trabalho.
 
-- Nome: *<insira seu nome aqui>*
-- Email: *<insira seu email aqui>*
-- Turma: *<insira sua turma aqui>*
+- Nome: *<Guilherme Henrique Silva de Melo>*
+- Email: *<guilhermehsdm@gmail.com>*
+
+- Nome: *<Thales Justino Dantas da Costa>*
+- Email: *<thalesjdc61@gmail.com>*
+
+- Turma: *<Programação I - 2025.2>*
 
 # Indique quais itens da avaliação foram realizados
 
-- [ ] Valida corretamente arquivo de entrada (20 pontos)
+- [x] Valida corretamente arquivo de entrada (20 pontos)
 
 - [ ] Simulador apenas sugere direções randômicas para cobra (10 pontos)
 OU
-- [ ] Simulador direciona a cobra corretamente para a comida (50 pontos)
+- [x] Simulador direciona a cobra corretamente para a comida (50 pontos)
 
-- [ ] Apresentar e manipula corretamente os estados da simulação (30 pontos)
+- [x] Apresentar e manipula corretamente os estados da simulação (30 pontos)
 
-- [ ] **Extra**: simulação gera o menor caminho
-- [ ] **Extra**: 
+- [x] **Extra**: simulação gera o menor caminho
+- [x] **Extra**: Player que prevê se o caminho escolhido o deixa preso.
 
+
+# Compilação e execução
+
+ cmake -S . -B build
+ cmake --build build
+ ./build/snaze --help
 --------
-&copy; DIMAp/UFRN 2021.
+&copy; DIMAp/UFRN 2025.
+ 

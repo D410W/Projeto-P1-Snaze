@@ -1,8 +1,7 @@
 #include "player.hpp"
 #include "common.hpp"
-#include <stack> 
+#include <deque> 
 #include <ctime>
-#include <iostream>
 #include <unordered_map>
 
 struct TupleHash { // used in the memory hashtable which is indexed by tuple{head_pos, tail_pos, facing_dir}.
