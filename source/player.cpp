@@ -72,7 +72,7 @@ bool snz::Player::breadth_depth_solution(snz::Snake snake, snz::Pos food, const 
             } else if (visited[next_pos.y][next_pos.x][(int)direction]){
                 continue;
                 // Is the next pos a Snake part?
-            } else if (cp_snake.is_at_pos(next_pos)) {
+            } else if (cp_snake.is_at_pos(next_pos) && cp_snake.tail() != next_pos) { // skips the snake's tail, since it'll go away if the snake moves.
                 continue;
             } else if(next_pos == cp_snake.head() - cp_snake.facing_dir()){
                 continue;
@@ -89,6 +89,8 @@ bool snz::Player::breadth_depth_solution(snz::Snake snake, snz::Pos food, const 
 
    return false; 
 }
+
+#include <iostream>
 
 bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze& maze, int iter) {
     // Clears the previous solution;
@@ -113,9 +115,11 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
     // 6 true  false true  //
     // 7 false false true  //
     
+    // /* if (iter < 4) */ std::cout << iter << '\n';
+    
     if (iter > 7) return false;
     
-    std::deque<std::vector<snz::DirectionEnum>> to_explore;
+    std::deque<std::vector<snz::DirectionEnum>> to_explore; // would be better as a tree
     
     to_explore.push_back({});
    
@@ -139,15 +143,20 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
         std::vector<snz::DirectionEnum> current_path = (breadth ? to_explore.front() : to_explore.back());
         (breadth ? to_explore.pop_front() : to_explore.pop_back());
 
+        snz::Pos last_plus_1;
+
         snz::Snake cp_snake(snake);
-        for (snz::DirectionEnum dir : current_path)
-            cp_snake.move(dir);
+        for (int i = 0; i < current_path.size(); ++i) {
+            if (i + 2 == current_path.size()) last_plus_1 = cp_snake.tail();
+            cp_snake.move(current_path[i]);
+        }
 
         snz::Pos current_pos = cp_snake.head();
 
         // Checks if the current pos is the food.
         if(current_pos == food){
-            if (check_exit && !absolute_solution(cp_snake, snake.tail(), maze, 4)) {
+            cp_snake.add_to_tail(last_plus_1);
+            if (check_exit && !absolute_solution(cp_snake, cp_snake.tail(), maze, 4)) {
                 continue; // If it doesn't find an exit, eliminates this branch.
             }
             this->moves = current_path;
@@ -168,7 +177,7 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
                 // Is the next pos a Snake part?
             } else if (better_mem && visited_tail[{next_pos, cp_snake.tail(), direction}]){
                 continue;
-            } else if (cp_snake.is_at_pos(next_pos)) {
+            } else if (cp_snake.is_at_pos(next_pos) && cp_snake.tail() != next_pos) { // skips the snake's tail, since it'll go away if the snake moves.
                 continue;
             } else if(next_pos == cp_snake.head() - cp_snake.facing_dir()){
                 continue;
@@ -187,8 +196,10 @@ bool snz::Player::absolute_solution(snz::Snake snake, snz::Pos food, const Maze&
         }
 
     }
+    
+    // std::cout << "didnt find\n";
 
-   return absolute_solution(snake, food, maze, iter+1); 
+    return absolute_solution(snake, food, maze, iter+1); 
 }
 
 bool snz::Player::find_solution(snz::Snake snake, snz::Pos food, const Maze& maze){
@@ -243,7 +254,7 @@ snz::DirectionEnum snz::Player::random_move(const snz::Snake &snake, const Maze&
         if (maze[next_pos.y][next_pos.x] == snz::CellEnum::WALL) {
             // std::cout << "direction: " << (int)direction << " is wall.\n";
             possible_dirs[i] = false;
-        } else if (snake.is_at_pos(next_pos)) {
+        } else if (snake.is_at_pos(next_pos) && snake.tail() != next_pos) {
             // std::cout << "direction: " << (int)direction << " is snake.\n";
             possible_dirs[i] = false;
         } else if (next_pos == snake.head() - snake.facing_dir()) {

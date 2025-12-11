@@ -62,7 +62,7 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
     height = oph.value();
     width = opw.value();
     
-    line.reserve(width);
+    line.resize(width);
     maze_vec.reserve(height * width);
     
     for (int i = 0; i < height; ++i) {
@@ -74,24 +74,29 @@ Error snz::SnazeSimulation::load_file(fs::path file_name) {
         
         switch (c) {
         case '#':
-          line.push_back(snz::CellEnum::WALL);
+          line[j] = (snz::CellEnum::WALL);
           break;
         case ' ':
-          line.push_back(snz::CellEnum::FREE);
+          line[j] = (snz::CellEnum::FREE);
           break;
         case '&':
-          line.push_back(snz::CellEnum::FREE);
+          line[j] = (snz::CellEnum::FREE);
           spawn_pos = snz::Pos{j, i};
           break;
         case '.':
-          line.push_back(snz::CellEnum::INV_WALL);
+          line[j] = (snz::CellEnum::INV_WALL);
           break;
         default:
           return structure_err;
         }
       }
+      
+      for (int j = this_line.length(); j < width; ++j) {
+        line[j] = snz::CellEnum::INV_WALL;
+      }
+      
       maze_vec.insert(std::end(maze_vec), std::begin(line), std::end(line));
-      line.clear();
+      // line.clear();
     }
     // std::cout << height << ' ' << width << '\n';
     this->t_mazes.push_back(Maze(maze_vec, height, width, spawn_pos));
@@ -106,12 +111,22 @@ void snz::SnazeSimulation::spawn_apple(){
 
   int test_x;
   int test_y;
+  
+  int frustration = 0;
 
   // Verificar esse pos após modificação da struct POS.
    do {
     test_x = rand() % active_maze.width();
     test_y = rand() % active_maze.height();
-   } while (active_maze[test_y][test_x] == snz::CellEnum::WALL
+    
+    if (frustration > 100000) { // we suppose this means that there's no empty space left in the maze.
+      t_snake.respawn(active_maze.spawn_position());
+      // --lives_left;
+    }
+    
+    ++frustration;
+   } while (
+         active_maze[test_y][test_x] == snz::CellEnum::WALL
       or active_maze[test_y][test_x] == snz::CellEnum::INV_WALL
       or t_snake.is_at_pos({test_x, test_y})
       or (snz::Pos{test_x, test_y} == active_maze.spawn_position()));

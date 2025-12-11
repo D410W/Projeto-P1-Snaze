@@ -25,8 +25,10 @@ public:
 
   DirectionEnum facing_dir() const; //!< Returns the Snake's forward direction.
   int length() const; //!< Returns the Snake's length.
-  Pos head() const; //!< Returns the position of the Snake's head.
-  Pos tail() const; //!< Returns the position of the Snake's tail.
+  Pos head(int i = 0) const; //!< Returns position of the i-th part starting from the Snake's head.
+  Pos tail(int i = 0) const; //!< Returns position of the i-th part starting from the Snake's tail.
+  void add_to_tail(snz::Pos p); //!< Adds a part to the snake. Used when simulating the snake's eating consequences.
+  
   bool is_at_pos(const Pos position) const; //!< Checks if there's a snake part in that position.
   
   void draw(std::vector<std::vector<std::string>> &render_buffer, std::pair<short, short> color = {TColor::GREEN, TColor::BRIGHT_GREEN}) const;
