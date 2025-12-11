@@ -239,7 +239,7 @@ void snz::SnazeSimulation::update() {
   }
 }
 
-void snz::SnazeSimulation::render_basic() {
+void snz::SnazeSimulation::render_screen() {
   t_mazes[active_level].draw(t_render_buffer);
   t_render_buffer[apple_pos.y][apple_pos.x] = TColor::colorize("@", TColor::RED);
   if (player.moves_left() == 0) {
@@ -272,19 +272,19 @@ void snz::SnazeSimulation::render_basic() {
 void snz::SnazeSimulation::render() {
   if (game_state == GameState::WELCOME) {
   
-    std::cout << "Welcome to Snaze Simulation\n";
-    std::cout << "Press enter to start\n";
+    std::cout << "Welcome to Snaze Simulation!\n\n";
+    std::cout << "Press enter to start" << std::endl;
     
   } else if (game_state == GameState::PLAYING){
   
-    render_basic();
+    render_screen();
     
     std::cout << "\n\n\n";
     
   } else if(game_state == GameState::NEXT_LEVEL){
   
     // rendering the map
-    render_basic();
+    render_screen();
   
     std::cout << "Level ended!" << std::endl;
     
@@ -297,7 +297,7 @@ void snz::SnazeSimulation::render() {
     
   } else if(game_state == GameState::GAME_OVER){
   
-    render_basic();
+    render_screen();
   
     std::cout << "The snake has lost all it's lives!" << std::endl;
     std::cout << "Press enter to close the game." << std::endl;
